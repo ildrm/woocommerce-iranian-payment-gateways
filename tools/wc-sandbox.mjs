@@ -4,10 +4,28 @@ import { chromium } from 'playwright';
 import assert from 'node:assert/strict';
 
 const site = 'https://example.com';
-const host = 'https://sandbox.zarinpal.com';
+const profiles = {
+    zarinpal: {
+        host: 'https://sandbox.zarinpal.com',
+        route: /^\/pg\/StartPay\/S[A-Za-z0-9]{35}$/,
+        optIn: 'IRPG_SANDBOX_ZARINPAL',
+        report: 'irpg-sandbox',
+        pay: (page) => page.getByRole('button', { name: 'پرداخت', exact: true })
+    },
+    aqayepardakht: {
+        host: 'https://panel.aqayepardakht.ir',
+        route: /^\/startpay\/sandbox\/[A-Za-z0-9_-]+$/,
+        optIn: 'IRPG_SANDBOX_AQAYEPARDAKHT',
+        report: 'irpg-aqayepardakht-sandbox',
+        pay: (page) => page.locator('#btn-success')
+    }
+};
+const name = process.argv[3] || 'zarinpal';
+const profile = Object.hasOwn(profiles, name) ? profiles[name] : null;
+const id = 'irpg_' + name;
 const password = process.env.IRPG_BROWSER_ADMIN_PASSWORD;
 const mode = process.argv[2];
-if (!password || process.env.IRPG_SANDBOX_ZARINPAL !== '1' || !['setup', 'classic', 'blocks', 'report', 'disable'].includes(mode)) {
+if (!password || !profile || process.env[profile.optIn] !== '1' || !['setup', 'classic', 'blocks', 'report', 'disable'].includes(mode)) {
     throw new Error('See docs/DEVELOPER_GUIDE.md for isolated Sandbox prerequisites.');
 }
 
@@ -25,35 +43,55 @@ try {
                 url: 'http://127.0.0.1:8392' + url.pathname + url.search,
                 headers: await route.request().allHeaders(), maxRedirects: 0
             }).catch(() => { throw new Error('Loopback request failed. Check the disposable WordPress server.'); });
-            if (url.searchParams.get('wc-api') === 'irpg_zarinpal') {
-                callback = url.href;
+            if (url.searchParams.get('wc-api') === id) {
+                callback = { url: url.href, body: route.request().postData() };
                 assert.equal(response.status(), 303);
                 const clean = new URL(response.headers().location);
                 assert.equal(clean.origin, site);
                 assert.equal(clean.searchParams.get('wc-api'), 'irpg_sandbox_result');
                 assert.ok(!clean.searchParams.has('Authority'));
+                if (!clean.searchParams.has('test')) {
+                    console.log('Unconfirmed callback', route.request().method(),
+                        [...url.searchParams.keys(), ...new URLSearchParams(callback.body || '').keys()].filter(k => /^[a-z_-]{1,24}$/i.test(k)));
+                }
                 return route.fulfill({ status: 200, contentType: 'text/html',
                     body: '<meta http-equiv="refresh" content="0;url=' + clean.href.replaceAll('&', '&amp;').replaceAll('"', '&quot;') + '">' });
             }
+            if (route.request().isNavigationRequest() && [301, 302, 303].includes(response.status())) {
+                const target = new URL(response.headers().location, url);
+                assert.equal(target.origin, site);
+                assert.ok(!target.username && !target.password);
+                // Keep WordPress session cookies and start a fresh routed navigation.
+                return route.fulfill({ response, status: 200, contentType: 'text/html',
+                    body: '<meta http-equiv="refresh" content="0;url=' + target.href.replaceAll('&', '&amp;').replaceAll('"', '&quot;') + '">' });
+            }
             return route.fulfill({ response });
         }
-        if (url.origin === host && ['classic', 'blocks'].includes(mode)) return hostedNavigation(route, host, site);
+        if (url.origin === profile.host && ['classic', 'blocks'].includes(mode)) {
+            if (route.request().isNavigationRequest() && name === 'aqayepardakht'
+                && !profile.route.test(url.pathname) && url.pathname !== '/callback/sandbox') {
+                return route.abort();
+            }
+            return hostedNavigation(route, profile.host, site);
+        }
         return route.abort();
     });
     if (['setup', 'disable', 'report'].includes(mode)) {
         await page.goto(site + '/wp-login.php');
-        await page.locator('#user_login').fill('irpg-admin');
-        await page.locator('#user_pass').fill(password);
-        await page.locator('#wp-submit').click();
-        await page.waitForURL(/wp-admin/);
+        await page.locator('#loginform').evaluate((form, secret) => {
+            form.elements.namedItem('log').value = 'irpg-admin';
+            form.elements.namedItem('pwd').value = secret;
+            form.submit();
+        }, password);
+        await page.waitForURL(/wp-admin/, { waitUntil: 'domcontentloaded', timeout: 20000 });
         if (mode === 'report') {
-            await page.goto(site + '/wp-admin/admin.php?page=irpg-sandbox');
+            await page.goto(site + '/wp-admin/admin.php?page=' + profile.report);
             assert.ok(await page.locator('tbody td').getByText('Verified test', { exact: true }).count() > 0);
             console.log('PASS verified test visible in WooCommerce report');
         } else {
-            await page.goto(site + '/wp-admin/admin.php?page=wc-settings&tab=checkout&section=irpg_zarinpal');
-            const enabled = page.locator('#woocommerce_irpg_zarinpal_enabled');
-            await page.locator('#woocommerce_irpg_zarinpal_environment').selectOption(mode === 'setup' ? 'sandbox' : 'production');
+            await page.goto(site + '/wp-admin/admin.php?page=wc-settings&tab=checkout&section=' + id);
+            const enabled = page.locator('#woocommerce_' + id + '_enabled');
+            await page.locator('#woocommerce_' + id + '_environment').selectOption(mode === 'setup' ? 'sandbox' : 'production');
             await enabled.setChecked(mode === 'setup');
             await page.getByLabel('Checkout title').fill(mode === 'setup' ? 'Demo' : '');
             await page.getByLabel('Checkout description').fill(mode === 'setup' ? 'Synthetic payment' : '');
@@ -84,20 +122,37 @@ try {
         if (await state.locator('option[value="THR"]').count()) await state.selectOption('THR');
         await page.locator(blocks ? '.wc-block-components-checkout-place-order-button' : '#place_order').click();
         try {
-            await page.waitForURL(url => url.origin === host && /^\/pg\/StartPay\/S[A-Za-z0-9]{35}$/.test(url.pathname), { waitUntil: 'domcontentloaded', timeout: 24000 });
+            await page.waitForURL(url => url.origin === profile.host && profile.route.test(url.pathname), { waitUntil: 'domcontentloaded', timeout: 24000 });
         } catch {
             console.log((await page.locator('.woocommerce-error, .wc-block-components-notice-banner, .wc-block-components-validation-error').allTextContents()).join(' ').slice(0, 350));
             throw new Error('Sandbox handoff missing.');
         }
         console.log('PASS', mode, 'WooCommerce redirected to official Sandbox');
-        await page.getByRole('button', { name: 'پرداخت', exact: true }).click();
+        await profile.pay(page).click();
         await page.waitForURL(url => url.origin === site && url.searchParams.get('wc-api') === 'irpg_sandbox_result');
         if (!(await page.getByText('Sandbox verified.', { exact: false }).count())) {
             console.log('Return title:', (await page.title()).slice(0, 60), 'unconfirmed:', await page.getByText('Sandbox result unconfirmed.', { exact: false }).count());
             throw new Error('Verification did not complete');
         }
         console.log('PASS', mode, 'WooCommerce callback and server verification');
-        await page.goto(callback);
+        if (callback.body) {
+            await page.evaluate(({ url, body }) => {
+                const form = document.createElement('form');
+                form.action = url;
+                form.method = 'POST';
+                for (const [name, value] of new URLSearchParams(body)) {
+                    const input = document.createElement('input');
+                    input.type = 'hidden';
+                    input.name = name;
+                    input.value = value;
+                    form.appendChild(input);
+                }
+                document.body.appendChild(form);
+                form.submit();
+            }, callback);
+        } else {
+            await page.goto(callback.url);
+        }
         await page.waitForURL(url => url.origin === site && url.searchParams.get('wc-api') === 'irpg_sandbox_result');
         await page.getByText('Sandbox verified.', { exact: false }).waitFor();
         console.log('PASS', mode, 'repeat callback');

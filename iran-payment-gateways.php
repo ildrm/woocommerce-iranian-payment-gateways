@@ -1,8 +1,8 @@
 <?php
 /**
  * Plugin Name: Iran Payment Gateways for WooCommerce
- * Description: Independent Iranian payment method settings and isolated ZarinPal Sandbox checkout. Live payments are disabled.
- * Version: 0.2.0
+ * Description: Independent Iranian payment method settings and isolated Sandbox checkout. Live payments are disabled.
+ * Version: 0.3.0
  * Requires at least: 6.7
  * Requires PHP: 8.2
  * Requires Plugins: woocommerce

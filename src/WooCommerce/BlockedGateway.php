@@ -103,7 +103,7 @@ class BlockedGateway extends \WC_Payment_Gateway
 
     public function admin_options(): void
     {
-        echo '<p><strong>' . ($this->ready() ? esc_html__('ZarinPal Sandbox', 'iran-payment-gateways')
+        echo '<p><strong>' . ($this->ready() ? esc_html__('Sandbox', 'iran-payment-gateways')
             : esc_html__('Unavailable for payments', 'iran-payment-gateways')) . '</strong></p>';
         if ($this->provider->documentation !== null) {
             printf('<p><a href="%s">%s</a></p>', esc_url($this->provider->documentation), esc_html__('Provider documentation', 'iran-payment-gateways'));

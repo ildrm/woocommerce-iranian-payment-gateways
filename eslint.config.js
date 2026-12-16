@@ -5,7 +5,7 @@ export default [
             ecmaVersion: 'latest',
             globals: {
                 AbortSignal: 'readonly', console: 'readonly', fetch: 'readonly', document: 'readonly', process: 'readonly',
-                URL: 'readonly', window: 'readonly'
+                URL: 'readonly', URLSearchParams: 'readonly', window: 'readonly'
             }
         },
         rules: {

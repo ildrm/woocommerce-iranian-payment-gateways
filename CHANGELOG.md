@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.0
+
+- Connect AqayePardakht and IranDargah Sandbox to Classic and Checkout Blocks. Require an authorized test token for IranDargah.
+- Add contract adapters and fixtures for Damavand, IDPay, Mellat, NextPay, PanaPal, Pasargad, PayPing, TabaPay, Toman and Zibal.
+- Scope test records and references to their provider and bind token-based attempts to the original credential fingerprint.
+- Handle the form POST returned by the hosted AqayePardakht Sandbox.
+
 ## 0.2.0
 
 - Enable optional ZarinPal Sandbox only on explicitly designated HTTPS test sites. Classic and Checkout Blocks share one order and return path.

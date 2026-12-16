@@ -9,5 +9,5 @@ use IranPaymentGateways\Domain\JsonResponse;
 interface JsonTransport
 {
     /** @param array<string, mixed> $body */
-    public function post(string $url, array $body, #[\SensitiveParameter] array $headers = []): JsonResponse;
+    public function post(string $url, #[\SensitiveParameter] array $body, #[\SensitiveParameter] array $headers = []): JsonResponse;
 }

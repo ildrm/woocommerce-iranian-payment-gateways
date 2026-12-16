@@ -1,9 +1,7 @@
-# IDPay (irpg_idpay)
+# IDPay v1.1 provider sample
 
-Reviewed 16 December 2026. Evidence level unverified. Document version unconfirmed. [Reviewed lead](https://idpay.ir/web-service/).
+[Contract source](https://github.com/idpay/idpay-woocommerce-plugin) reviewed on 16 December 2026.
 
-Current API version, test flag, verify response and production onboarding unverified.
+Uses the first-party v1.1 checkout sample for fields and the X-SANDBOX header. Exact ID, order and amount are required in a successful verification receipt. The two environment-specific hosted URLs are fixed. Current portal access, test profile and merchant credentials are unverified.
 
-Sandbox evidence unknown. No verified test environment profile in this review.
-
-The release supplies no payment credential fields, callback endpoint, or refund entitlement for this provider. Current Shaparak status and merchant eligibility are independently unverified.
+Synthetic contract tests passed. This provider remains a disabled catalog entry in WooCommerce.

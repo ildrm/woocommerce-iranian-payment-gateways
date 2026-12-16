@@ -6,11 +6,10 @@ namespace IranPaymentGateways\WooCommerce;
 
 use IranPaymentGateways\Core\Provider;
 use IranPaymentGateways\Domain\Money;
-use IranPaymentGateways\Providers\ZarinPal\ZarinPal;
 
 final class SandboxGateway extends BlockedGateway
 {
-    public function __construct(Provider $provider, string $file, private readonly ZarinPalSandbox $sandbox)
+    public function __construct(Provider $provider, string $file, private readonly SandboxCheckout $sandbox)
     {
         parent::__construct($provider, $file);
         $this->supports = ['products'];
@@ -28,13 +27,16 @@ final class SandboxGateway extends BlockedGateway
                     'production' => __('Production (blocked)', 'iran-payment-gateways'),
                     'sandbox' => __('Sandbox', 'iran-payment-gateways'),
                 ],
-                'description' => __('Sandbox requires an isolated HTTPS test site and IRPG_SANDBOX_SITE_URL in wp-config.php. Only use synthetic orders. No merchant credentials are needed.', 'iran-payment-gateways'),
+                'description' => __('Use synthetic orders on an isolated HTTPS site configured with IRPG_SANDBOX_SITE_URL.', 'iran-payment-gateways')
+                    . ' ' . ($this->id === 'irpg_irandargah'
+                        ? __('Configure an authorized test token using IRPG_IRANDARGAH_SANDBOX_TOKEN.', 'iran-payment-gateways')
+                        : __('No merchant credentials are needed.', 'iran-payment-gateways')),
             ],
             'enabled' => [
                 'title' => __('Enable test checkout', 'iran-payment-gateways'),
                 'type' => 'checkbox',
                 'default' => 'no',
-                'label' => __('Allow ZarinPal Sandbox on this isolated test site. Orders stay unpaid.', 'iran-payment-gateways'),
+                'label' => __('Allow Sandbox checkout on this isolated test site. Orders stay unpaid.', 'iran-payment-gateways'),
             ],
         ] + $this->form_fields;
     }
@@ -46,10 +48,10 @@ final class SandboxGateway extends BlockedGateway
         $source = $native ? $input : (array) get_option($this->get_option_key());
         $settings['environment'] = ($source['environment'] ?? '') === 'sandbox' ? 'sandbox' : 'production';
         if (($input['enabled'] ?? '') === 'yes' && ($source['enabled'] ?? '') === 'yes') {
-            if ($settings['environment'] === 'sandbox' && $this->sandbox->site() && $this->sandbox->ledger->install()) {
+            if ($settings['environment'] === 'sandbox' && $this->sandbox->canConfigure() && $this->sandbox->ledger->install()) {
                 $settings['enabled'] = 'yes';
             } elseif ($native) {
-                \WC_Admin_Settings::add_error(__('Enablement blocked. Select Sandbox and check the isolated site URL, HTTPS, environment and database permissions.', 'iran-payment-gateways'));
+                \WC_Admin_Settings::add_error(__('Enablement blocked. Check the Sandbox mode, HTTPS site URL, test credentials and database permissions.', 'iran-payment-gateways'));
             }
         }
         return $settings;
@@ -81,9 +83,14 @@ final class SandboxGateway extends BlockedGateway
         }
         try {
             $cart = WC()->cart;
-            $total = $cart && !$cart->is_empty() ? (string) $cart->get_total('edit') : '1';
-            Money::fromOrder($total, get_woocommerce_currency())->integerRials(ZarinPal::MAX_AMOUNT_IRR);
-            return true;
+            $currency = get_woocommerce_currency();
+            if (!$cart || $cart->is_empty()) {
+                Money::fromOrder('1', $currency);
+                return true;
+            }
+            $money = Money::fromOrder((string) $cart->get_total('edit'), $currency);
+            $amount = $money->integerRials($this->sandbox->profile->maximum());
+            return $amount >= $this->sandbox->profile->minimum() && $amount % $this->sandbox->profile->increment() === 0;
         } catch (\InvalidArgumentException | \OverflowException $e) {
             return false;
         }
@@ -108,6 +115,9 @@ final class SandboxGateway extends BlockedGateway
             'logo' => $this->get_option('hide_logo') === 'yes' ? '' : $this->logoUrl(),
             'alt' => (string) $this->get_option('logo_alt'),
             'supports' => ['products'],
+            'minimum' => $this->sandbox->profile->minimum(),
+            'maximum' => $this->sandbox->profile->maximum(),
+            'increment' => $this->sandbox->profile->increment(),
         ];
     }
 }

@@ -15,7 +15,7 @@ flowchart LR
   Protocol --> Transport[Bounded HTTPS interface]
 ```
 
-Only ZarinPal Sandbox is wired to checkout. The isolated HTTPS site, per-site setting and new order marker are required. Classic and Blocks use the same process_payment method. An order ID serves as the single-attempt primary key for disposable tests. The plugin stores the site digest, provider, test environment, API version, random test UUID, amount, currency, timestamps, state and unique reference digests. WooCommerce CRUD stores the test marker and result. There is no live claim table or recovery worker.
+ZarinPal, AqayePardakht and IranDargah Sandbox share a checkout service. A provider-specific profile owns endpoints, callback format and credentials. The isolated HTTPS site, per-site setting and new order marker are required. Classic and Blocks use the same process_payment method. An order ID serves as the single-attempt primary key for disposable tests. The ledger stores the site digest, provider, test environment, API version, random test UUID, amount, currency, timestamps, state and provider-scoped reference digests. Token-based attempts also store a keyed credential fingerprint. WooCommerce CRUD stores the test marker and result. There is no live claim table or recovery worker.
 
 A duplicate request is denied. Duplicate verified callbacks return the existing generic outcome. A NOK hint leaves the attempt awaiting return. A timeout or conflict needs review. A terminated process can leave requesting or verifying indefinitely. No retry or fulfillment is performed. The read-only test report uses UTC and never shows the UUID or references.
 

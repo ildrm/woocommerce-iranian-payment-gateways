@@ -1,9 +1,7 @@
-# Zibal (irpg_zibal)
+# Zibal v1 provider sample
 
-Reviewed 16 December 2026. Evidence level official_current. Document version unconfirmed. [Reviewed lead](https://zibal.ir/).
+[Contract source](https://github.com/zibalco/wordpress-zibal-ClassiPress) reviewed on 16 December 2026.
 
-Product site verified. The technical guide was inaccessible, so request, verify and Sandbox requirements remain unverified.
+Implements the provider sample's v1 request, hosted path and token-bound verification. Requires exact rials, successful result and transaction status, and a bank reference. A duplicate result or response with missing amount needs review. Verify the current complete production schema and authorized merchant scope before activation.
 
-Sandbox evidence unknown. No verified test environment profile in this review.
-
-The release supplies no payment credential fields, callback endpoint, or refund entitlement for this provider. Current Shaparak status and merchant eligibility are independently unverified.
+Synthetic contract tests passed. This provider remains a disabled catalog entry in WooCommerce.

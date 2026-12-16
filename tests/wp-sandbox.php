@@ -5,8 +5,8 @@ declare(strict_types=1);
 use Automattic\WooCommerce\Blocks\Package;
 use Automattic\WooCommerce\Blocks\Payments\PaymentMethodRegistry;
 use Automattic\WooCommerce\Utilities\OrderUtil;
-use IranPaymentGateways\Infrastructure\SandboxLedger;
-use IranPaymentGateways\WooCommerce\ZarinPalSandbox;
+use IranPaymentGateways\Core\Plugin;
+use IranPaymentGateways\Core\Registry;
 
 if (!defined('WP_CLI') || !WP_CLI || wp_get_environment_type() !== 'local'
     || defined('IRPG_SANDBOX_SITE_URL') || !get_user_by('login', 'irpg-admin')) {
@@ -16,8 +16,8 @@ if (!defined('WP_CLI') || !WP_CLI || wp_get_environment_type() !== 'local'
 $gateway = WC()->payment_gateways()->payment_gateways()['irpg_zarinpal'];
 $option = $gateway->get_option_key();
 $original = get_option($option);
-$ledger = new SandboxLedger();
-$service = new ZarinPalSandbox($ledger);
+$service = Plugin::sandboxCheckouts(Registry::registered())['irpg_zarinpal'];
+$ledger = $service->ledger;
 $checks = 0;
 $orders = [];
 $requests = [];
@@ -89,7 +89,7 @@ try {
     $blocks = Package::container()->get(PaymentMethodRegistry::class)->get_all_registered()['irpg_zarinpal'];
     $data = $blocks->get_payment_method_data();
     $check($blocks->is_active() && $blocks->get_payment_method_script_handles() === ['irpg-blocks'], 'blocks script');
-    $check(array_keys($data) === ['title', 'description', 'logo', 'alt', 'supports'] && $data['title'] === '[Sandbox] Demo'
+    $check(array_keys($data) === ['title', 'description', 'logo', 'alt', 'supports', 'minimum', 'maximum', 'increment'] && $data['title'] === '[Sandbox] Demo'
         && str_contains($data['description'], 'Synthetic') && $data['alt'] === 'Demo logo', 'public appearance');
     $check(!$requests, 'no contact on enable or render');
     wp_set_current_user(0);

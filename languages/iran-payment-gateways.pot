@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: Iran Payment Gateways 0.2.0\n"
+"Project-Id-Version: Iran Payment Gateways 0.3.0\n"
 "POT-Creation-Date: 2026-12-16 00:00+0000\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -133,4 +133,26 @@ msgid "Previous"
 msgstr ""
 
 msgid "Next"
+msgstr ""
+
+#, php-format
+msgid "%s Sandbox"
+msgstr ""
+
+msgid "Use synthetic orders on an isolated HTTPS site configured with IRPG_SANDBOX_SITE_URL."
+msgstr ""
+
+msgid "Configure an authorized test token using IRPG_IRANDARGAH_SANDBOX_TOKEN."
+msgstr ""
+
+msgid "No merchant credentials are needed."
+msgstr ""
+
+msgid "Allow Sandbox checkout on this isolated test site. Orders stay unpaid."
+msgstr ""
+
+msgid "Enablement blocked. Check the Sandbox mode, HTTPS site URL, test credentials and database permissions."
+msgstr ""
+
+msgid "Payment Sandbox"
 msgstr ""

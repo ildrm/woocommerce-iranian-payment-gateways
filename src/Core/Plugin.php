@@ -7,9 +7,17 @@ namespace IranPaymentGateways\Core;
 use IranPaymentGateways\WooCommerce\BlockedGateway;
 use IranPaymentGateways\WooCommerce\BlocksMethod;
 use IranPaymentGateways\Infrastructure\SandboxLedger;
+use IranPaymentGateways\Infrastructure\WpJsonTransport;
+use IranPaymentGateways\Domain\Environment;
+use IranPaymentGateways\Providers\AqayePardakht\AqayePardakht;
+use IranPaymentGateways\Providers\AqayePardakht\SandboxProfile as AqayePardakhtSandboxProfile;
+use IranPaymentGateways\Providers\IranDargah\IranDargah;
+use IranPaymentGateways\Providers\IranDargah\SandboxProfile as IranDargahSandboxProfile;
+use IranPaymentGateways\Providers\ZarinPal\ZarinPal;
+use IranPaymentGateways\Providers\ZarinPal\SandboxProfile as ZarinPalSandboxProfile;
+use IranPaymentGateways\WooCommerce\SandboxCheckout;
 use IranPaymentGateways\WooCommerce\SandboxGateway;
 use IranPaymentGateways\WooCommerce\SandboxReport;
-use IranPaymentGateways\WooCommerce\ZarinPalSandbox;
 
 final class Plugin
 {
@@ -25,16 +33,19 @@ final class Plugin
         }
 
         $providers = Registry::registered();
-        $sandbox = new ZarinPalSandbox(new SandboxLedger());
-        add_action('woocommerce_checkout_create_order', [$sandbox, 'markCheckout']);
-        add_action('woocommerce_store_api_checkout_update_order_from_request', [$sandbox, 'markCheckout']);
-        add_action('woocommerce_api_' . ZarinPalSandbox::ID, [$sandbox, 'receive']);
-        add_action('woocommerce_api_irpg_sandbox_result', [$sandbox, 'result']);
-        add_action('admin_menu', [new SandboxReport($sandbox), 'register'], 60);
-        add_filter('woocommerce_payment_gateways', static function (array $gateways) use ($providers, $file, $sandbox): array {
+        $checkouts = self::sandboxCheckouts($providers);
+        foreach ($checkouts as $id => $sandbox) {
+            add_action('woocommerce_checkout_create_order', [$sandbox, 'markCheckout']);
+            add_action('woocommerce_store_api_checkout_update_order_from_request', [$sandbox, 'markCheckout']);
+            add_action('woocommerce_api_' . $id, [$sandbox, 'receive']);
+            $slug = $id === 'irpg_zarinpal' ? 'irpg-sandbox' : str_replace('_', '-', $id) . '-sandbox';
+            add_action('admin_menu', [new SandboxReport($sandbox, $slug), 'register'], 60);
+        }
+        add_action('woocommerce_api_irpg_sandbox_result', [$checkouts['irpg_zarinpal'], 'result']);
+        add_filter('woocommerce_payment_gateways', static function (array $gateways) use ($providers, $file, $checkouts): array {
             foreach ($providers as $provider) {
-                $gateways[] = $provider->id === ZarinPalSandbox::ID
-                    ? new SandboxGateway($provider, $file, $sandbox)
+                $gateways[] = isset($checkouts[$provider->id])
+                    ? new SandboxGateway($provider, $file, $checkouts[$provider->id])
                     : new BlockedGateway($provider, $file);
             }
             return $gateways;
@@ -57,6 +68,33 @@ final class Plugin
             $asset = require dirname($file) . '/build/admin.asset.php';
             wp_enqueue_script('irpg-admin', plugins_url('build/admin.js', $file), $asset['dependencies'], $asset['version'], true);
         });
+    }
+
+    /** @param array<string, Provider> $providers
+     * @return array<string, SandboxCheckout>
+     */
+    public static function sandboxCheckouts(array $providers): array
+    {
+        $environment = Environment::SANDBOX;
+        $token = defined('IRPG_IRANDARGAH_SANDBOX_TOKEN') && is_string(IRPG_IRANDARGAH_SANDBOX_TOKEN)
+            ? IRPG_IRANDARGAH_SANDBOX_TOKEN : '';
+        return [
+            'irpg_zarinpal' => new SandboxCheckout(
+                new SandboxLedger('irpg_zarinpal', ZarinPal::API_VERSION),
+                new ZarinPalSandboxProfile(new WpJsonTransport(ZarinPal::endpoints($environment))),
+                $providers['irpg_zarinpal']
+            ),
+            'irpg_irandargah' => new SandboxCheckout(
+                new SandboxLedger('irpg_irandargah', IranDargah::API_VERSION),
+                new IranDargahSandboxProfile(new WpJsonTransport(IranDargah::endpoints($environment)), $token),
+                $providers['irpg_irandargah']
+            ),
+            'irpg_aqayepardakht' => new SandboxCheckout(
+                new SandboxLedger('irpg_aqayepardakht', AqayePardakht::API_VERSION),
+                new AqayePardakhtSandboxProfile(new WpJsonTransport(AqayePardakht::endpoints())),
+                $providers['irpg_aqayepardakht']
+            ),
+        ];
     }
 
     public static function dependencyNotice(): void

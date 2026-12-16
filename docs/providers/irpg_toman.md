@@ -1,9 +1,7 @@
-# Toman (irpg_toman)
+# Toman IPG
 
-Reviewed 16 December 2026. Evidence level official_current. Document version unconfirmed. [Reviewed lead](https://tomanpay.net/).
+[Contract source](https://docs.tomanpay.net/IPG/toman_endpoints/) reviewed on 16 December 2026.
 
-The provider advertises an independent business IPG. A versioned one-off API contract and onboarding requirements are pending.
+Uses a merchant-provided OAuth bearer with the payment.create and payment.list scopes. Production and staging hosts are separate. Before verification, read the authenticated payment details and compare the UUID, tracker ID and amount. Accept only the verified state with a bank reference. OAuth issuance, inbound callback integration and authorized staging acceptance are pending.
 
-Sandbox evidence unknown. No verified test environment profile in this review.
-
-The release supplies no payment credential fields, callback endpoint, or refund entitlement for this provider. Current Shaparak status and merchant eligibility are independently unverified.
+Synthetic contract tests passed. This provider remains a disabled catalog entry in WooCommerce.

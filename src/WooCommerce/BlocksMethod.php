@@ -20,9 +20,6 @@ final class BlocksMethod extends AbstractPaymentMethodType
 
     private function activeGateway(): ?SandboxGateway
     {
-        if ($this->name !== ZarinPalSandbox::ID) {
-            return null;
-        }
         $gateway = WC()->payment_gateways()->payment_gateways()[$this->name] ?? null;
         return $gateway instanceof SandboxGateway && $gateway->is_available() ? $gateway : null;
     }

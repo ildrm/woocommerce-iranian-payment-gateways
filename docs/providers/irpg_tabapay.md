@@ -1,9 +1,7 @@
-# TabaPay (irpg_tabapay)
+# TabaPay v1
 
-Reviewed 16 December 2026. Evidence level official_current. Document version unconfirmed. [Reviewed lead](https://tabapay.ir/).
+[Contract source](https://tabapay.ir/docs/api) reviewed on 16 December 2026.
 
-The provider publishes an IPG product and web-service guide. A scoped production contract and implementation are pending.
+Uses the documented authenticated multipart requests and environment-specific paths. Uses exact rials and verifies the returned token, amount and Shaparak reference. No merchant credential or webhook profile has been validated. Verify the authorized test credential and provider webhook before connecting checkout.
 
-Sandbox evidence unknown. No verified test environment profile in this review.
-
-The release supplies no payment credential fields, callback endpoint, or refund entitlement for this provider. Current Shaparak status and merchant eligibility are independently unverified.
+Synthetic contract tests passed. This provider remains a disabled catalog entry in WooCommerce.

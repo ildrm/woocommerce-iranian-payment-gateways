@@ -6,12 +6,17 @@ namespace IranPaymentGateways\Providers\IranDargah;
 
 use IranPaymentGateways\Contracts\JsonTransport;
 use IranPaymentGateways\Domain\Environment;
+use IranPaymentGateways\Domain\CallbackFields;
 use IranPaymentGateways\Domain\JsonResponse;
 use IranPaymentGateways\Domain\Money;
 use IranPaymentGateways\Domain\PaymentError;
 
 final class IranDargah
 {
+    public const API_VERSION = 'v2';
+    public const MIN_AMOUNT_IRR = 100000;
+    public const SANDBOX_MAX_AMOUNT_IRR = 10000000;
+    private const PRODUCTION_MAX_AMOUNT_IRR = 4000000000;
     private const PRODUCTION = 'https://ipg.irandargah.com';
     private const SANDBOX = 'https://sandbox.irandargah.com';
     private readonly string $host;
@@ -21,11 +26,16 @@ final class IranDargah
         private readonly Environment $environment,
         #[\SensitiveParameter] private readonly string $token,
     ) {
-        $prefix = $environment === Environment::PRODUCTION ? 'idg_live_' : 'idg_test_';
-        if (!preg_match('/\A' . $prefix . '[A-Za-z0-9._~-]{1,256}\z/D', $token)) {
+        if (!self::acceptsToken($environment, $token)) {
             throw new PaymentError('invalid_credentials');
         }
         $this->host = self::host($environment);
+    }
+
+    public static function acceptsToken(Environment $environment, string $token): bool
+    {
+        $prefix = $environment === Environment::PRODUCTION ? 'idg_live_' : 'idg_test_';
+        return (bool) preg_match('/\A' . $prefix . '[A-Za-z0-9._~-]{1,256}\z/D', $token);
     }
 
     /** @return list<string> */
@@ -36,7 +46,7 @@ final class IranDargah
     }
 
     /** @return array{authority: string, redirect: string} */
-    public function request(Money $money, string $attemptReference, string $idempotencyKey, string $callback): array
+    public function request(Money $money, string $attemptReference, string $idempotencyKey, string $callback, string $callbackMethod = 'POST'): array
     {
         if (!preg_match('/\A[A-Za-z0-9_-]{1,50}\z/D', $attemptReference) || !preg_match('/\A[A-Za-z0-9_-]{16,64}\z/D', $idempotencyKey)) {
             throw new PaymentError('invalid_request_reference');
@@ -48,10 +58,15 @@ final class IranDargah
             throw new PaymentError('invalid_callback_url');
         }
 
+        if (!in_array($callbackMethod, ['GET', 'POST'], true)) {
+            throw new PaymentError('invalid_callback');
+        }
         $response = $this->transport->post($this->host . '/v2/payments', [
             'amount' => $this->rials($money),
             'order_id' => $attemptReference,
             'callback_url' => $callback,
+            'action' => $callbackMethod,
+            'direct_verify' => false,
         ], $this->headers() + ['Idempotency-Key' => $idempotencyKey]);
 
         $transaction = $this->requireData($response, 'transaction');
@@ -61,6 +76,23 @@ final class IranDargah
             throw new PaymentError('unapproved_redirect');
         }
         return ['authority' => $authority, 'redirect' => $redirect];
+    }
+
+    /** @return array{authority: string, order: string}|null */
+    public static function callback(string $method, string $encoded, string $expectedMethod): ?array
+    {
+        if ($method !== $expectedMethod || !in_array($method, ['GET', 'POST'], true)) {
+            throw new PaymentError('invalid_callback');
+        }
+        $fields = CallbackFields::read($encoded, ['authority', 'order_id', 'status_code']);
+        if (!in_array($fields['status_code'] ?? '', ['100', '201'], true)) {
+            return null;
+        }
+        $order = $fields['order_id'] ?? '';
+        if (!preg_match('/\A[A-Za-z0-9_-]{1,50}\z/D', $order)) {
+            throw new PaymentError('invalid_callback');
+        }
+        return ['authority' => self::authority($fields['authority'] ?? null), 'order' => $order];
     }
 
     /** @return array{environment: Environment, authority: string, reference: string, amount: Money} */
@@ -94,8 +126,8 @@ final class IranDargah
         if (PHP_INT_SIZE < 8) {
             throw new PaymentError('unsupported_integer_width');
         }
-        $amount = $money->integerRials(4000000000);
-        if ($amount < 100000) {
+        $amount = $money->integerRials($this->environment === Environment::SANDBOX ? self::SANDBOX_MAX_AMOUNT_IRR : self::PRODUCTION_MAX_AMOUNT_IRR);
+        if ($amount < self::MIN_AMOUNT_IRR) {
             throw new PaymentError('provider_amount_limit');
         }
         return $amount;
@@ -112,7 +144,7 @@ final class IranDargah
         return $environment === Environment::PRODUCTION ? self::PRODUCTION : self::SANDBOX;
     }
 
-    private function authority(mixed $value): string
+    private static function authority(mixed $value): string
     {
         if (!is_string($value) || !preg_match('/\A[A-Za-z0-9]{1,64}\z/D', $value)) {
             throw new PaymentError('invalid_authority');

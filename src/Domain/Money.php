@@ -58,4 +58,12 @@ final readonly class Money
         }
         return (int) $this->rials;
     }
+
+    public function integerTomans(int $maximum): int
+    {
+        if (!str_ends_with($this->rials, '0')) {
+            throw new PaymentError('fractional_toman');
+        }
+        return self::fromOrder(substr($this->rials, 0, -1), 'IRR')->integerRials($maximum);
+    }
 }

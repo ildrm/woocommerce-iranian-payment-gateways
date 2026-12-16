@@ -6,4 +6,4 @@
 4. Save appearance changes with an account that can manage WooCommerce. Choose a local image the account may upload or select from the Media Library.
 5. For Persian, choose Persian under site language settings. The plugin supports per-provider custom copy independently of the current language.
 
-Every gateway starts disabled. Follow the [ZarinPal Sandbox guide](SANDBOX_GUIDE.en.md) for a disposable HTTPS store. Production is unavailable. Resolve outstanding test callbacks before deactivating. Uninstall preserves settings, test records and orders. Network activation is unsupported.
+Every gateway starts disabled. Follow the [Sandbox setup guide](SANDBOX_GUIDE.en.md) for a disposable HTTPS store. Production is unavailable. Resolve outstanding test callbacks before deactivating. Uninstall preserves settings, test records and orders. Network activation is unsupported.

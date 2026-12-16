@@ -1,9 +1,7 @@
-# NextPay (irpg_nextpay)
+# NextPay nx gateway
 
-Reviewed 16 December 2026. Evidence level official_current. Document version unconfirmed. [Reviewed lead](https://nextpay.org/nx/docs).
+[Contract source](https://nextpay.org/nx/docs) reviewed on 16 December 2026.
 
-Pin the production specification and verify the amount unit and callback contract.
+Creates a form-encoded request in whole tomans, with automatic verification omitted. Checks the original order, amount and UUID against the GET return. The real confirmation body must echo the original order and amount and include the Shaparak reference. The ten-minute provider verification window is documented.
 
-Sandbox evidence unknown. No verified test environment profile in this review.
-
-The release supplies no payment credential fields, callback endpoint, or refund entitlement for this provider. Current Shaparak status and merchant eligibility are independently unverified.
+Synthetic contract tests passed. This provider remains a disabled catalog entry in WooCommerce.

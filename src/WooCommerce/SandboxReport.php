@@ -6,9 +6,7 @@ namespace IranPaymentGateways\WooCommerce;
 
 final class SandboxReport
 {
-    private const SLUG = 'irpg-sandbox';
-
-    public function __construct(private readonly ZarinPalSandbox $sandbox)
+    public function __construct(private readonly SandboxCheckout $sandbox, private readonly string $slug)
     {
     }
 
@@ -17,8 +15,8 @@ final class SandboxReport
         if (!$this->sandbox->site() || !$this->sandbox->ledger->ready()) {
             return;
         }
-        $title = __('ZarinPal Sandbox', 'iran-payment-gateways');
-        add_submenu_page('woocommerce', $title, $title, 'manage_woocommerce', self::SLUG, [$this, 'render']);
+        $title = $this->sandbox->title();
+        add_submenu_page('woocommerce', $title, $title, 'manage_woocommerce', $this->slug, [$this, 'render']);
     }
 
     public function render(): void
@@ -41,9 +39,9 @@ final class SandboxReport
         // phpcs:enable WordPress.Security.NonceVerification.Recommended
         $state = isset($states[$state]) ? $state : '';
         $rows = $this->sandbox->ledger->recent($site, $page, $orderId, $state);
-        echo '<div class="wrap"><h1>' . esc_html__('ZarinPal Sandbox', 'iran-payment-gateways') . '</h1>';
+        echo '<div class="wrap"><h1>' . esc_html($this->sandbox->title()) . '</h1>';
         echo '<p>' . esc_html__('Test only. No money will be collected or order fulfilled.', 'iran-payment-gateways') . '</p>';
-        echo '<form method="get"><input type="hidden" name="page" value="' . esc_attr(self::SLUG) . '">';
+        echo '<form method="get"><input type="hidden" name="page" value="' . esc_attr($this->slug) . '">';
         echo '<label>' . esc_html__('Order ID', 'iran-payment-gateways') . ' <input type="number" min="1" name="order_id" value="' . esc_attr($orderId ? (string) $orderId : '') . '"></label> ';
         echo '<label>' . esc_html__('State', 'iran-payment-gateways') . ' <select name="state"><option value="">' . esc_html__('All', 'iran-payment-gateways') . '</option>';
         foreach ($states as $key => $label) {
@@ -71,7 +69,7 @@ final class SandboxReport
             }
             echo '</tbody></table></div>';
         }
-        $url = add_query_arg(['page' => self::SLUG, 'order_id' => $orderId, 'state' => $state], admin_url('admin.php'));
+        $url = add_query_arg(['page' => $this->slug, 'order_id' => $orderId, 'state' => $state], admin_url('admin.php'));
         if ($page > 1) {
             echo '<a class="button" href="' . esc_url(add_query_arg('paged', $page - 1, $url)) . '">' . esc_html__('Previous', 'iran-payment-gateways') . '</a> ';
         }

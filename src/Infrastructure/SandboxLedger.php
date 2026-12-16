@@ -12,8 +12,14 @@ use IranPaymentGateways\Providers\ZarinPal\ZarinPal;
  */
 final class SandboxLedger
 {
-    private const SCHEMA = '1';
+    private const SCHEMA = '2';
     private const OPTION = 'irpg_sandbox_schema';
+
+    public function __construct(
+        public readonly string $provider = 'irpg_zarinpal',
+        private readonly string $version = ZarinPal::API_VERSION,
+    ) {
+    }
 
     private function table(): string
     {
@@ -23,13 +29,14 @@ final class SandboxLedger
 
     public function ready(): bool
     {
-        return get_option(self::OPTION) === self::SCHEMA;
+        $schema = get_option(self::OPTION);
+        return $schema === self::SCHEMA || ($this->provider === 'irpg_zarinpal' && $schema === '1');
     }
 
     public function install(): bool
     {
         global $wpdb;
-        if ($this->ready()) {
+        if (get_option(self::OPTION) === self::SCHEMA) {
             return true;
         }
         if (!defined('ABSPATH')) {
@@ -45,6 +52,7 @@ final class SandboxLedger
             environment varchar(16) NOT NULL,
             api_version varchar(8) NOT NULL,
             test_uuid char(36) NOT NULL,
+            credential_hash char(64) DEFAULT NULL,
             currency varchar(8) NOT NULL,
             rials bigint(20) unsigned NOT NULL,
             state varchar(24) NOT NULL,
@@ -68,38 +76,60 @@ final class SandboxLedger
             || ($unique['receipt_hash'] ?? []) !== ['receipt_hash']) {
             return false;
         }
+        if (!$wpdb->get_row($wpdb->prepare("SHOW COLUMNS FROM %i WHERE Field = 'credential_hash'", $table))) {
+            return false;
+        }
         update_option(self::OPTION, self::SCHEMA, false);
         return $this->ready();
     }
 
-    public function start(int $orderId, string $site, string $uuid, string $currency, int $rials): bool
+    public function start(int $orderId, string $site, string $uuid, string $currency, int $rials, string $credential = ''): bool
     {
         global $wpdb;
-        // A concurrent insert can only be a no-op. No REPLACE of a prior attempt.
-        return 1 === $wpdb->query($wpdb->prepare(
-            "INSERT INTO %i (order_id,site_hash,provider,environment,api_version,test_uuid,currency,rials,state,created_utc,updated_utc)
-             VALUES (%d,%s,'irpg_zarinpal','sandbox',%s,%s,%s,%d,'requesting',UTC_TIMESTAMP(),UTC_TIMESTAMP())
-             ON DUPLICATE KEY UPDATE order_id = order_id",
-            $this->table(), $orderId, $site, ZarinPal::API_VERSION, $uuid, $currency, $rials
-        )) && $this->owns($orderId, $uuid);
-    }
-
-    private function owns(int $orderId, string $uuid): bool
-    {
-        global $wpdb;
-        return $uuid === $wpdb->get_var($wpdb->prepare(
-            "SELECT test_uuid FROM %i WHERE order_id = %d AND state = 'requesting'", $this->table(), $orderId
-        ));
+        if (!$this->ready()) {
+            return false;
+        }
+        $now = gmdate('Y-m-d H:i:s');
+        $row = [
+            'order_id' => $orderId,
+            'site_hash' => $site,
+            'provider' => $this->provider,
+            'environment' => 'sandbox',
+            'api_version' => $this->version,
+            'test_uuid' => $uuid,
+            'currency' => $currency,
+            'rials' => $rials,
+            'state' => 'requesting',
+            'created_utc' => $now,
+            'updated_utc' => $now,
+        ];
+        if ($credential !== '') {
+            $row['credential_hash'] = $credential;
+        }
+        // A duplicate primary key must fail even if the driver reports unchanged rows as affected.
+        $prior = $wpdb->suppress_errors();
+        try {
+            return 1 === $wpdb->insert($this->table(), $row);
+        } finally {
+            $wpdb->suppress_errors($prior);
+        }
     }
 
     public function find(string $site, string $authority): ?object
     {
         global $wpdb;
         return $wpdb->get_row($wpdb->prepare(
-            "SELECT * FROM %i WHERE site_hash = %s AND provider = 'irpg_zarinpal' AND environment = 'sandbox'
+            "SELECT * FROM %i WHERE site_hash = %s AND provider = %s AND environment = 'sandbox'
              AND api_version = %s AND authority_hash = %s",
-            $this->table(), $site, ZarinPal::API_VERSION, hash('sha256', $authority)
+            $this->table(), $site, $this->provider, $this->version, $this->digest($authority)
         ));
+    }
+
+    public function digest(string $reference): string
+    {
+        // Preserve the digest format for in-flight ZarinPal attempts from 0.2.0.
+        $scope = $this->provider === 'irpg_zarinpal' ? '' : $this->provider . '|';
+        return hash('sha256', $scope . $reference);
     }
 
     public function transition(int $orderId, string $from, string $to, ?string $digest = null): bool
@@ -112,7 +142,7 @@ final class SandboxLedger
         // A duplicate provider reference must fail the write without printing SQL.
         $prior = $wpdb->suppress_errors();
         try {
-            return 1 === $wpdb->update($this->table(), $changes, ['order_id' => $orderId, 'state' => $from]);
+            return 1 === $wpdb->update($this->table(), $changes, ['order_id' => $orderId, 'state' => $from, 'provider' => $this->provider]);
         } finally {
             $wpdb->suppress_errors($prior);
         }
@@ -123,10 +153,10 @@ final class SandboxLedger
         global $wpdb;
         return $wpdb->get_results($wpdb->prepare(
             "SELECT order_id, state, rials, created_utc, updated_utc FROM %i
-             WHERE site_hash = %s AND provider = 'irpg_zarinpal' AND environment = 'sandbox'
+             WHERE site_hash = %s AND provider = %s AND environment = 'sandbox'
              AND (%d = 0 OR order_id = %d) AND (%s = '' OR state = %s)
              ORDER BY updated_utc DESC, order_id DESC LIMIT 26 OFFSET %d",
-            $this->table(), $site, $orderId, $orderId, $state, $state, ($page - 1) * 25
+            $this->table(), $site, $this->provider, $orderId, $orderId, $state, $state, ($page - 1) * 25
         ));
     }
 }

@@ -1,7 +1,6 @@
-(() => {
-    const name = 'irpg_zarinpal';
+for (const name of ['irpg_zarinpal', 'irpg_irandargah', 'irpg_aqayepardakht']) {
     const data = window.wc.wcSettings.getSetting(name + '_data', null);
-    if (!data?.title) return;
+    if (!data?.title) continue;
 
     const create = window.wp.element.createElement;
     const label = create('span', { style: { display: 'inline-flex', alignItems: 'center', gap: '8px' } },
@@ -19,8 +18,10 @@
                 !/^[0-9]{1,36}$/.test(cartTotals.total_price)) return false;
             const amount = BigInt(cartTotals.total_price) * 10n ** BigInt(scale);
             const divisor = 10n ** BigInt(digits);
-            return amount > 0n && amount % divisor === 0n && amount / divisor <= 1000000000n;
+            const rials = amount / divisor;
+            return amount % divisor === 0n && rials % BigInt(data.increment) === 0n
+                && rials >= BigInt(data.minimum) && rials <= BigInt(data.maximum);
         },
         supports: { features: data.supports }
     });
-})();
+}

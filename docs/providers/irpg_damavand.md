@@ -1,9 +1,7 @@
-# Damavand (irpg_damavand)
+# Damavand v2 historic contract
 
-Reviewed 16 December 2026. Evidence level official_historical. Document version 2.0. [Reviewed lead](https://github.com/ecdco/docs/blob/master/IPG.md).
+[Contract source](https://github.com/ecdco/docs/blob/master/IPG.md) reviewed on 16 December 2026.
 
-Published v2.0. Confirm the current endpoints and merchant eligibility before implementing the checksum and settlement flow.
+Signs the exact documented fields for PayRequest. Constructs the documented form POST handoff. Compares browser amount, purchase ID and token to the attempt, then sends PayConfirmation and requires the provider to echo the purchase ID. The browser reference is never trusted. Current endpoints and onboarding require confirmation.
 
-Sandbox evidence unknown. No verified test environment profile in this review.
-
-The release supplies no payment credential fields, callback endpoint, or refund entitlement for this provider. Current Shaparak status and merchant eligibility are independently unverified.
+Synthetic contract tests passed. This provider remains a disabled catalog entry in WooCommerce.

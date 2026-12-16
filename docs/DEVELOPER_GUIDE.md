@@ -49,3 +49,7 @@ node tools/wc-sandbox.mjs disable
 ```
 
 Verify that the test orders remain pending with `_irpg_zarinpal_sandbox_result` set to `verified`. Stop the fixture server and retire test data after use. Never put provider references, web server request logs or session data in version control.
+
+For the IranDargah fixtures, use `wp --require=/absolute/path/tests/irandargah-fixture-config.php eval-file /absolute/path/tests/wp-irandargah.php` in both order storage modes. This injects a synthetic test token before WordPress boots. The fixture blocks all provider network calls. Keep the fixture files out of the installation ZIP.
+
+For the official AqayePardakht run, set `IRPG_SANDBOX_AQAYEPARDAKHT=1` on the same loopback server and in the shell that runs Playwright. Pass `aqayepardakht` as the second argument to the five `tools/wc-sandbox.mjs` commands. The harness limits hosted navigation to the test checkout and its simulator form.

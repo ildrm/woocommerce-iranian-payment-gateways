@@ -1,9 +1,7 @@
-# PEP Pasargad Dorsa (irpg_pasargad)
+# Pasargad Dorsa 1
 
-Reviewed 16 December 2026. Evidence level official_current. Document version Dorsa. [Reviewed lead](https://github.com/pep-ipg/Dorsa-IPG-pasargad).
+[Contract source](https://github.com/pep-ipg/Dorsa-IPG-pasargad/blob/main/docs/api-reference.md) reviewed on 16 December 2026.
 
-Published Dorsa contract. Authentication, verification and confirmation still require implementation and tests.
+Authenticates for a bearer token. Uses the ordinary purchase service, exact rials and a fixed hosted handoff. Detailed verification and confirmation must agree on invoice, amount and reference. The ordinary profile omits optional payer details. Current callback schema, required referrer and terminal-specific identity settings still need merchant validation.
 
-Sandbox evidence unknown. No verified test environment profile in this review.
-
-The release supplies no payment credential fields, callback endpoint, or refund entitlement for this provider. Current Shaparak status and merchant eligibility are independently unverified.
+Synthetic contract tests passed. This provider remains a disabled catalog entry in WooCommerce.

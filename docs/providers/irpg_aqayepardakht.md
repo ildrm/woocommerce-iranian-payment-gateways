@@ -1,9 +1,7 @@
-# AqayePardakht (irpg_aqayepardakht)
+# AqayePardakht v2
 
-Reviewed 16 December 2026. Evidence level official_current. Document version unconfirmed. [Reviewed lead](https://aqayepardakht.ir/api/).
+The [official API guide](https://aqayepardakht.ir/api/) documents a shared API host and the literal test PIN `sandbox`. The plugin uses that PIN on opted-in isolated sites. The hosted Sandbox path is `/startpay/sandbox/{transid}`.
 
-Validate current endpoints, callback binding and Sandbox profile, then implement the adapter.
+The adapter sends exact integer tomans, using the documented range of 1,000 through 400,000,000 tomans. It uses the stored amount and provider transaction ID for server verification. The browser return must match the stored invoice and transaction ID. Verification succeeds only with the documented HTTP status, response status and code. The resulting test record uses the transaction ID. The tracking number from the browser cannot authenticate a receipt.
 
-Sandbox evidence unknown. No verified test environment profile in this review.
-
-The release supplies no payment credential fields, callback endpoint, or refund entitlement for this provider. Current Shaparak status and merchant eligibility are independently unverified.
+Classic and Blocks checked out with the official Sandbox on 16 December 2026. The Sandbox returned a form POST despite the requested GET. Both documented return methods are accepted, with duplicate-field detection. Orders stayed unpaid. Real payments, settlement, inquiry and refunds are unavailable. [Setup](../SANDBOX_GUIDE.en.md) · [Test report](../TEST_REPORT.md)

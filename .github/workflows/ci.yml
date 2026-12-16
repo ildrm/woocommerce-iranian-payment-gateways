@@ -1,0 +1,94 @@
+name: Verify catalog and package
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        php: ['8.2', '8.5']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          tools: composer:v2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: composer install --no-scripts --no-plugins --no-interaction
+      - run: npm ci --ignore-scripts
+      - run: composer audit --locked
+      - run: npm audit
+      - run: npm run build
+      - run: python3 tools/catalog.py
+      - run: composer lint
+      - run: composer test
+      - run: composer analyse
+      - run: composer wpcs
+      - run: npm run lint
+      - run: bash tools/package.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: iran-payment-gateways-php-${{ matrix.php }}
+          path: |
+            dist/*.zip
+            dist/*.sha256
+
+  integration:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - wp: '6.7.5'
+            wc: '9.0.2'
+            php: '8.2'
+          - wp: '7.2'
+            wc: '11.3.2'
+            php: '8.5'
+    services:
+      db:
+        image: mariadb:10.11
+        env:
+          MARIADB_DATABASE: irpg_ci
+          MARIADB_USER: irpg_ci
+          MARIADB_PASSWORD: disposable-ci-db
+          MARIADB_ROOT_PASSWORD: disposable-ci-db-root
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd "healthcheck.sh --connect --innodb_initialized"
+          --health-interval 10s --health-timeout 5s --health-retries 10
+    env:
+      IRPG_WP_PATH: ${{ github.workspace }}/.cache/irpg-wp
+      IRPG_WC_ARCHIVE: ${{ github.workspace }}/.cache/woocommerce.zip
+      IRPG_WP_VERSION: ${{ matrix.wp }}
+      IRPG_WC_VERSION: ${{ matrix.wc }}
+      IRPG_DB_NAME: irpg_ci
+      IRPG_DB_USER: irpg_ci
+      IRPG_DB_PASSWORD: disposable-ci-db
+      IRPG_BROWSER_ADMIN_PASSWORD: disposable-ci-admin
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: mysqli
+      - name: Fetch pinned official application and CLI
+        run: |
+          mkdir -p .cache
+          curl -fsSL "https://downloads.wordpress.org/plugin/woocommerce.${IRPG_WC_VERSION}.zip" -o "$IRPG_WC_ARCHIVE"
+          curl -fsSL "https://github.com/wp-cli/wp-cli/releases/download/v2.12.0/wp-cli-2.12.0.phar" -o "$RUNNER_TEMP/wp"
+          chmod +x "$RUNNER_TEMP/wp"
+          printf '%s\n' "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - run: bash tools/package.sh
+      - run: bash tools/setup-local.sh
+      - run: bash tools/smoke-zip.sh
+      - run: bash tools/test-race.sh

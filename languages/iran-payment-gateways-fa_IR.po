@@ -1,0 +1,141 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: Iran Payment Gateways 0.2.0\n"
+"POT-Creation-Date: 2026-12-16 00:00+0000\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"PO-Revision-Date: 2026-12-16 00:00+0000\n"
+"Last-Translator: Iran Payment Gateways contributors\n"
+"Language-Team: Persian\n"
+"Language: fa_IR\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+msgid "Iran Payment Gateways requires WooCommerce 9.0 or above."
+msgstr "درگاه‌های پرداخت ایران به ووکامرس نسخهٔ ۹٫۰ یا بالاتر نیاز دارد."
+
+msgid "This payment method is unavailable. Please choose another method."
+msgstr "این روش پرداخت در دسترس نیست. لطفاً روش دیگری را انتخاب کنید."
+
+msgid "Checkout title"
+msgstr "عنوان در صفحهٔ پرداخت"
+
+msgid "Checkout description"
+msgstr "توضیحات در صفحهٔ پرداخت"
+
+msgid "Logo from the Media Library"
+msgstr "نشان از کتابخانهٔ رسانه"
+
+msgid "Logo alternative text"
+msgstr "متن جایگزین نشان"
+
+msgid "Logo visibility"
+msgstr "نمایش نشان"
+
+msgid "Hide the logo"
+msgstr "نشان نمایش داده نشود"
+
+msgid "Restore appearance"
+msgstr "بازنشانی ظاهر"
+
+msgid "Restore the default title, description, and logo when saving."
+msgstr "هنگام ذخیره، عنوان، توضیحات و نشان پیش‌فرض بازیابی شوند."
+
+msgid "Unavailable for payments"
+msgstr "پرداخت غیرفعال است"
+
+msgid "Provider documentation"
+msgstr "مستندات ارائه‌دهنده"
+
+msgid "Choose image"
+msgstr "انتخاب تصویر"
+
+msgid "Use default logo"
+msgstr "استفاده از نشان پیش‌فرض"
+
+msgid "Enter a local PNG, JPEG, or WebP attachment ID. Enter 0 to use the default."
+msgstr "شناسهٔ یک پیوست محلی با قالب PNG، JPEG یا WebP را وارد کنید. برای استفاده از نشان پیش‌فرض، ۰ وارد کنید."
+
+msgid "Pay online using the payment provider’s secure hosted page."
+msgstr "پرداخت آنلاین در صفحهٔ امن ارائه‌دهندهٔ درگاه انجام می‌شود."
+
+msgid "ZarinPal Sandbox"
+msgstr "محیط آزمایشی زرین‌پال"
+
+msgid "Payment environment"
+msgstr "محیط پرداخت"
+
+msgid "Production (blocked)"
+msgstr "عملیاتی (غیرفعال)"
+
+msgid "Sandbox"
+msgstr "آزمایشی"
+
+msgid "Sandbox requires an isolated HTTPS test site and IRPG_SANDBOX_SITE_URL in wp-config.php. Only use synthetic orders. No merchant credentials are needed."
+msgstr "محیط آزمایشی به سایت جداگانه با HTTPS و تعریف IRPG_SANDBOX_SITE_URL در wp-config.php نیاز دارد. فقط از سفارش‌های ساختگی استفاده کنید. نیازی به اطلاعات پذیرندگی نیست."
+
+msgid "Enable test checkout"
+msgstr "فعال‌سازی پرداخت آزمایشی"
+
+msgid "Allow ZarinPal Sandbox on this isolated test site. Orders stay unpaid."
+msgstr "محیط آزمایشی زرین‌پال روی این سایت جداگانه فعال شود. سفارش‌ها در انتظار پرداخت می‌مانند."
+
+msgid "Enablement blocked. Select Sandbox and check the isolated site URL, HTTPS, environment and database permissions."
+msgstr "درگاه فعال نشد. حالت آزمایشی را انتخاب کنید و نشانی سایت آزمایشی، HTTPS، نوع محیط و مجوزهای پایگاه داده را بررسی کنید."
+
+msgid "Test only. No money will be collected or order fulfilled."
+msgstr "این پرداخت آزمایشی است. وجهی دریافت نمی‌شود و سفارش تحویل داده نخواهد شد."
+
+msgid "Sandbox verified. No money was collected. The order remains unpaid."
+msgstr "تراکنش آزمایشی تأیید شد. وجهی دریافت نشد و سفارش در انتظار پرداخت می‌ماند."
+
+msgid "Sandbox result unconfirmed. No payment was recorded."
+msgstr "نتیجهٔ آزمایش تأیید نشد. پرداختی ثبت نشده است."
+
+msgid "Return to shop"
+msgstr "بازگشت به فروشگاه"
+
+msgid "Request started"
+msgstr "درخواست آغاز شده"
+
+msgid "Awaiting return"
+msgstr "در انتظار بازگشت"
+
+msgid "Verifying"
+msgstr "در حال تأیید"
+
+msgid "Verified test"
+msgstr "آزمایش تأییدشده"
+
+msgid "Needs review"
+msgstr "نیازمند بررسی"
+
+msgid "Order ID"
+msgstr "شناسهٔ سفارش"
+
+msgid "State"
+msgstr "وضعیت"
+
+msgid "All"
+msgstr "همه"
+
+msgid "Filter"
+msgstr "پالایش"
+
+msgid "No matching test attempts."
+msgstr "تراکنش آزمایشی مطابق این معیارها پیدا نشد."
+
+msgid "Test amount (IRR)"
+msgstr "مبلغ آزمایشی (ریال)"
+
+msgid "Started (UTC)"
+msgstr "آغاز (UTC)"
+
+msgid "Updated (UTC)"
+msgstr "آخرین تغییر (UTC)"
+
+msgid "Previous"
+msgstr "قبلی"
+
+msgid "Next"
+msgstr "بعدی"

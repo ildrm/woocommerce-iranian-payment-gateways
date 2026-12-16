@@ -1,0 +1,136 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: Iran Payment Gateways 0.2.0\n"
+"POT-Creation-Date: 2026-12-16 00:00+0000\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Iran Payment Gateways requires WooCommerce 9.0 or above."
+msgstr ""
+
+msgid "This payment method is unavailable. Please choose another method."
+msgstr ""
+
+msgid "Checkout title"
+msgstr ""
+
+msgid "Checkout description"
+msgstr ""
+
+msgid "Logo from the Media Library"
+msgstr ""
+
+msgid "Logo alternative text"
+msgstr ""
+
+msgid "Logo visibility"
+msgstr ""
+
+msgid "Hide the logo"
+msgstr ""
+
+msgid "Restore appearance"
+msgstr ""
+
+msgid "Restore the default title, description, and logo when saving."
+msgstr ""
+
+msgid "Unavailable for payments"
+msgstr ""
+
+msgid "Provider documentation"
+msgstr ""
+
+msgid "Choose image"
+msgstr ""
+
+msgid "Use default logo"
+msgstr ""
+
+msgid "Enter a local PNG, JPEG, or WebP attachment ID. Enter 0 to use the default."
+msgstr ""
+
+msgid "Pay online using the payment provider’s secure hosted page."
+msgstr ""
+
+msgid "ZarinPal Sandbox"
+msgstr ""
+
+msgid "Payment environment"
+msgstr ""
+
+msgid "Production (blocked)"
+msgstr ""
+
+msgid "Sandbox"
+msgstr ""
+
+msgid "Sandbox requires an isolated HTTPS test site and IRPG_SANDBOX_SITE_URL in wp-config.php. Only use synthetic orders. No merchant credentials are needed."
+msgstr ""
+
+msgid "Enable test checkout"
+msgstr ""
+
+msgid "Allow ZarinPal Sandbox on this isolated test site. Orders stay unpaid."
+msgstr ""
+
+msgid "Enablement blocked. Select Sandbox and check the isolated site URL, HTTPS, environment and database permissions."
+msgstr ""
+
+msgid "Test only. No money will be collected or order fulfilled."
+msgstr ""
+
+msgid "Sandbox verified. No money was collected. The order remains unpaid."
+msgstr ""
+
+msgid "Sandbox result unconfirmed. No payment was recorded."
+msgstr ""
+
+msgid "Return to shop"
+msgstr ""
+
+msgid "Request started"
+msgstr ""
+
+msgid "Awaiting return"
+msgstr ""
+
+msgid "Verifying"
+msgstr ""
+
+msgid "Verified test"
+msgstr ""
+
+msgid "Needs review"
+msgstr ""
+
+msgid "Order ID"
+msgstr ""
+
+msgid "State"
+msgstr ""
+
+msgid "All"
+msgstr ""
+
+msgid "Filter"
+msgstr ""
+
+msgid "No matching test attempts."
+msgstr ""
+
+msgid "Test amount (IRR)"
+msgstr ""
+
+msgid "Started (UTC)"
+msgstr ""
+
+msgid "Updated (UTC)"
+msgstr ""
+
+msgid "Previous"
+msgstr ""
+
+msgid "Next"
+msgstr ""

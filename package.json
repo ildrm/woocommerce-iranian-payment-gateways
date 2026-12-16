@@ -1,0 +1,16 @@
+{
+    "name": "iran-payment-gateways",
+    "version": "0.2.0",
+    "private": true,
+    "type": "module",
+    "engines": { "node": ">=22" },
+    "devDependencies": {
+        "@playwright/test": "^1.57.0",
+        "eslint": "^9.0.0"
+    },
+    "scripts": {
+        "lint": "eslint resources/js tests/browser tools/*.mjs",
+        "build": "node tools/build.mjs",
+        "test:e2e": "playwright test tests/browser"
+    }
+}

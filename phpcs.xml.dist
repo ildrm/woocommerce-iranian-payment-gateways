@@ -1,0 +1,13 @@
+<?xml version="1.0"?>
+<ruleset name="Iran Payment Gateways">
+    <config name="installed_paths" value="vendor/wp-coding-standards/wpcs,vendor/phpcsstandards/phpcsutils,vendor/phpcsstandards/phpcsextra"/>
+    <file>iran-payment-gateways.php</file>
+    <file>uninstall.php</file>
+    <file>src</file>
+    <rule ref="WordPress.Security"/>
+    <rule ref="WordPress.WP.I18n">
+        <properties>
+            <property name="text_domain" type="array"><element value="iran-payment-gateways"/></property>
+        </properties>
+    </rule>
+</ruleset>

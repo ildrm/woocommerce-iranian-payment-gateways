@@ -1,0 +1,30 @@
+{
+    "name": "irpg/iran-payment-gateways",
+    "description": "Iranian payment gateway catalog and provider contracts for WooCommerce",
+    "license": "GPL-2.0-or-later",
+    "type": "wordpress-plugin",
+    "require": {
+        "php": ">=8.2"
+    },
+    "autoload": {
+        "psr-4": { "IranPaymentGateways\\": "src/" }
+    },
+    "require-dev": {
+        "phpstan/phpstan": "^2.1",
+        "phpunit/phpunit": "^11.5",
+        "php-stubs/wordpress-stubs": "^6.7",
+        "php-stubs/woocommerce-stubs": "^9.0 || ^10.0 || ^11.0",
+        "wp-coding-standards/wpcs": "^3.0"
+    },
+    "config": {
+        "platform": { "php": "8.2.0" },
+        "allow-plugins": { "dealerdirect/phpcodesniffer-composer-installer": false },
+        "sort-packages": true
+    },
+    "scripts": {
+        "lint": "bash tools/lint.sh",
+        "test": "phpunit",
+        "analyse": "phpstan analyse --debug --no-progress --memory-limit=512M",
+        "wpcs": "phpcs --standard=phpcs.xml.dist"
+    }
+}

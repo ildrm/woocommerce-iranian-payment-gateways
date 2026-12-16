@@ -1,0 +1,8 @@
+<?xml version="1.0"?>
+<phpunit bootstrap="vendor/autoload.php" cacheDirectory=".cache/phpunit" colors="true">
+    <testsuites>
+        <testsuite name="Unit and provider contracts">
+            <directory>tests/unit</directory>
+        </testsuite>
+    </testsuites>
+</phpunit>

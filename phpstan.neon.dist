@@ -1,0 +1,15 @@
+parameters:
+    level: 4
+    phpVersion: 80200
+    dynamicConstantNames:
+        - WC_VERSION
+    treatPhpDocTypesAsCertain: false
+    paths:
+        - src
+        - config
+        - iran-payment-gateways.php
+        - uninstall.php
+    bootstrapFiles:
+        - vendor/php-stubs/wordpress-stubs/wordpress-stubs.php
+        - vendor/php-stubs/woocommerce-stubs/woocommerce-stubs.php
+    tmpDir: .cache/phpstan
